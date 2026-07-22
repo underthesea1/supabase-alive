@@ -1,0 +1,21 @@
+name: Supabase Keepalive
+on:
+  # 定时任务（UTC时区！！！）
+  schedule:
+    # cron格式：分 时 日 月 星期
+    # 0 6 */4 * *  → UTC 06:00，每4天执行一次
+    # 换算北京时间：14:00（下午2点）
+    - cron: '0 6 */4 * *'
+  # 允许手动点击按钮测试运行（非常重要）
+  workflow_dispatch:
+
+jobs:
+  ping_supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 请求Supabase触发数据库访问
+        run: |
+          curl -s --retry 3 \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/"
